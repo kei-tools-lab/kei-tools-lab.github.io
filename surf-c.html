@@ -77,7 +77,10 @@ if(flash>0){g.fillStyle=`rgba(255,255,255,${flash*.45})`;g.fillRect(-30,-30,W+60
  const hud=(t,y,z,col)=>{g.font=`900 ${z}px system-ui,sans-serif`;g.textAlign='left';g.lineWidth=z/6;g.strokeStyle='#012';g.strokeText(t,14,y);g.fillStyle=col||'#fff';g.fillText(t,14,y)},u=Math.max(16,Math.min(26,H*.055));
  if(state=='ride'){for(const b of btns()){g.fillStyle=key==b.k?'#ffe94acc':b.k==2&&gap>1.1?'#ff8a3dcc':'#0006';g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill();g.fillStyle='#fff';g.font=`900 ${b.r}px system-ui`;g.textAlign='center';g.fillText(b.s,b.x,b.y+b.r*.35)}
   if(gap>1.1&&msgT<=0)say('波が厚い ↩');hud(`${score}pt  ⏱${Math.ceil(t)}`,u+8,u);if(msgT>0){msgT-=dt;hud(msg,u*2.3+8,u,'#ffe94a')}}
- if(state=='title'){txt('SURF QUEST',H*.35,z*1.4);txt('▼▲を交互に押して加速',H*.52,z*.55);txt('割れる波に▲で駆け上がり ▼で当て込め',H*.62,z*.55,'#ffe94a');txt('タップでスタート',H*.76,z*.7);txt('featuring 桜井圭『シーローンチ・ライジング』',H*.93,z*.32)}
+ if(state=='title'){const y=(t,k,col)=>txt(t,H*k,Math.min(z*.5,W/27),col);
+  txt('SURF QUEST',H*.22,z*1.3);y('▼▲を交互に押して加速（PC：↓↑）',.37);y('割れる波が来たら ▲で駆け上がれ',.47);
+  y('黄色い丸が出たら ▼！ オフザリップを決めろ',.57,'#ffe94a');y('波が厚くなったら ↩ カットバック（PC：スペース）',.67,'#ffb070');
+  txt('タップでスタート',H*.81,z*.7);txt('featuring 桜井圭『シーローンチ・ライジング』',H*.93,z*.32)}
  if(state=='end'){txt(why,H*.3,z);txt(score+' pt',H*.47,z*1.5,'#ffe94a');txt('BEST '+best,H*.6,z*.6);txt('タップでもう1本',H*.76,z*.7)}}
 function press1(k){
  if(air)return;
