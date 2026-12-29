@@ -1,4 +1,5 @@
 const GAMES = [
+   { title: "SURF QUEST Ver.0.1", text: "▼▲で波を駆け上がり、リップに当て込むサーフィンゲーム。", url: "https://kei-tools-lab.github.io/surf-c.html" },
   { title: "スーパームーン大潮・波乗りチキンレース", text: "波が崩れる寸前まで粘ってプルアウト。1タップで遊べるサーフィンゲーム。", url: "https://kei-tools-lab.github.io/-supermoon-surf-game/" },
 ];
 
