@@ -38,7 +38,7 @@ function update(dt){
  v-=(gap>1.1?.3:.08)*dt;
  next-=dt;if(!sec&&next<=0){sec={x:W+60};say('割れてくるぞ！');splash(.2,1.4)}
  if(sec){sec.x-=(W-px()+60)/3.2*dt;
-  if(!sec.done&&sec.x<px()-W*.15){sec.done=1;if(h>.45){v-=.35;shake=10;say('スープをくらった');splash(.4,.6)}}
+  if(!sec.done&&sec.x<px()){sec.done=1;if(h>.45){v-=.35;shake=10;say('スープをくらった');splash(.4,.6)}}
   if(sec.x<-200){sec=null;next=2.5+Math.random()*2.5}}
  if(h<=0){h=0;vh=Math.max(0,vh);v-=.6*dt}
  if(h<.25&&vh<0)low=true;
@@ -63,8 +63,9 @@ function draw(dt){
    g.fillStyle='#19a9b8';g.beginPath();g.moveTo(x0,top(x0));for(let x=x0;x<=W+260;x+=20)g.lineTo(x,top(x));for(let x=W+260;x>=x0;x-=20)g.lineTo(x,lipY(x)+8);g.fill();
    g.strokeStyle='#fff';g.lineWidth=9;g.beginPath();g.moveTo(x0-A*.5,top(x0)+A*.7);g.quadraticCurveTo(x0-A*.45,top(x0)-A*.15,x0+10,top(x0));for(let x=x0+20;x<=W+260;x+=20)g.lineTo(x,top(x));g.stroke();
    g.fillStyle='#f4fbffee';for(let i=0;i<50;i++){const q=((i*.137+scroll*.006)%1),x=x0-A*.5+(i%9)*A*.16+q*14,y=top(x0)+A*.3+q*(lipY(x0)-top(x0)+H*.2);g.beginPath();g.arc(x,y,4+q*14*grow,0,7);g.fill()}
-   if(zone()){const X=px(),Y=lipY(px()),up=h<.75;g.strokeStyle='#ffe94a';g.lineWidth=6;g.beginPath();g.arc(X,Y,50,0,7);g.stroke();
-    g.font='900 26px system-ui,sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#012';const m=up?'▲ 上がれ！':'▼ 今だ！';g.strokeText(m,X,Y-66);g.fillStyle='#ffe94a';g.fillText(m,X,Y-66)}}
+   const d=sec.x-px(),on=zone();
+   if(!sec.done&&d>=0&&d<W*.15+1.5*((W-px()+60)/3.2)){const X=px(),Y=lipY(px());if(on){g.strokeStyle='#ffe94a';g.lineWidth=6;g.beginPath();g.arc(X,Y,50,0,7);g.stroke()}
+    g.font='900 26px system-ui,sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#012';const m=on&&h>=.75?'▼ 今だ！':'▲ 上がれ！';g.strokeText(m,X,Y-66);g.fillStyle='#ffe94a';g.fillText(m,X,Y-66)}}
   if(0){g.fillStyle='#ffe94a';g.beginPath();g.arc(px(),lipY(px()),14+Math.sin(scroll*.1)*4,0,7);g.fill()}
   const s=Math.max(.8,Math.min(1.5,H/420));g.save();g.translate(px(),yOf(px(),h));g.rotate(air?-Math.sin(air/.9*Math.PI*2)*.6:-Math.atan(vh*.5));g.scale(s,s);if(key<0)g.scale(1.1,.72);if(cut>.4)g.scale(-1,1);
   g.fillStyle='#ffdd33';g.beginPath();g.ellipse(0,4,45,6,0,0,7);g.fill();
@@ -84,7 +85,7 @@ if(flash>0){g.fillStyle=`rgba(255,255,255,${flash*.45})`;g.fillRect(-30,-30,W+60
   y('黄色い丸が出たら ▲で上がって ▼！ オフザリップを決めろ',.57,'#ffe94a');y('波が厚くなったら ↩ カットバック（PC：スペース）',.67,'#ffb070');
   txt('タップでスタート',H*.81,z*.7);txt('featuring 桜井圭『シーローンチ・ライジング』',H*.93,z*.32)}
  if(state=='end'){txt(why,H*.3,z);txt(score+' pt',H*.47,z*1.5,'#ffe94a');txt('BEST '+best,H*.6,z*.6);txt('タップでもう1本',H*.76,z*.7)}}
-function zone(){if(!sec||sec.done)return false;const d=sec.x-px();return d>-W*.15&&d<W*.15+1.5*((W-px()+60)/3.2)}
+function zone(){if(!sec||sec.done)return false;const d=sec.x-px();return d>=0&&d<W*.15}
 function press1(k){
  if(air)return;
  if(k==2){if(cut>0)return;cut=.8;if(gap>1.1){const p=Math.round(v*400)*(combo+1);score+=p;combo++;gap=.6;v+=.3;say('CUTBACK +'+p);spray(60,H*.8);splash(.4,.6);shake=8}else{gap-=.25;v-=.25;say('戻りすぎ')}return}
