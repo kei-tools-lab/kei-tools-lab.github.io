@@ -83,7 +83,7 @@ if(flash>0){g.fillStyle=`rgba(255,255,255,${flash*.45})`;g.fillRect(-30,-30,W+60
  if(state=='title'){const y=(t,k,col)=>txt(t,H*k,Math.min(z*.5,W/27),col);
   txt('SURF QUEST',H*.22,z*1.3);y('▼▲を交互に押して加速（PC：↓↑）',.37);y('割れる波が来たら ▲で駆け上がれ',.47);
   y('黄色い丸が出たら ▲で上がって ▼！ オフザリップを決めろ',.57,'#ffe94a');y('波が厚くなったら ↩ カットバック（PC：スペース）',.67,'#ffb070');
-  txt('タップでスタート',H*.81,z*.7);txt('featuring 桜井圭『シーローンチ・ライジング』',H*.93,z*.32)}
+  txt('タップでスタート',H*.81,z*.7);txt('featuring 桜井圭『シーローンチ・ライジング』',H*.93,z*.32);g.save();g.textAlign='center';g.font=`${Math.max(9,Math.min(12,W*.018))}px system-ui,sans-serif`;g.fillStyle='rgba(231,249,255,.64)';g.fillText('© 2026 MANEUVER TECHNOLOGIES. All Rights Reserved.',W*.5,H*.978);g.restore()}
  if(state=='end'){txt(why,H*.3,z);txt(score+' pt',H*.47,z*1.5,'#ffe94a');txt('BEST '+best,H*.6,z*.6);txt('タップでもう1本',H*.76,z*.7)}}
 function zone(){if(!sec||sec.done)return false;const d=sec.x-px();return d>=0&&d<W*.15}
 function press1(k){
