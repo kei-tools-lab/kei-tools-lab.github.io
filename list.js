@@ -4,6 +4,7 @@ const GAMES = [
 ];
 
 const SONGS = [
+  { title: "RIDE THE EDGE", file: "track05.mp3" },
   { title: "夜明けの証明", file: "track01.mp3" },
   { title: "僕は僕でありたい", file: "track02.mp3" },
   { title: "蒼天の彼方へ", file: "track03.mp3" },
