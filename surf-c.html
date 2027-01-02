@@ -15,6 +15,11 @@
 <script data-goatcounter="https://sakuraikei.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>
 const MODE='C';
+// 表示言語：ブラウザが日本語なら日本語、それ以外は英語。?lang=en / ?lang=ja で指定もできる
+const q=new URLSearchParams(location.search).get('lang');
+const JA=q?q==='ja':(navigator.language||'ja').startsWith('ja');
+const L=(ja,en)=>JA?ja:en;
+document.documentElement.lang=JA?'ja':'en';
 let rides=0,air=0,key=0,sec=null,next=3,lastKey=0,lastT=0,cut=0;const held=new Map;
 const btns=()=>{const r=Math.max(34,Math.min(58,H*.12));return[{k:-1,x:r+16,y:H-r-16,r,s:'▼'},{k:1,x:W-r-16,y:H-r-16,r,s:'▲'},{k:2,x:W-r*3.6,y:H-r*.7-16,r:r*.7,s:'↩'}]};
 const c=document.getElementById('c'),g=c.getContext('2d');
@@ -51,9 +56,9 @@ function update(dt){
  else h+=vh*dt*(vh>0?.95:.7);
  if(vh<0&&h>0)v+=-vh*.45*dt;else if(vh>0)v-=vh*.25*dt;
  v-=(gap>1.1?.3:.08)*dt;
- next-=dt;if(!sec&&next<=0){sec={x:W+60};say('割れてくるぞ！');splash(.2,1.4)}
+ next-=dt;if(!sec&&next<=0){sec={x:W+60};say(L('割れてくるぞ！','HERE IT COMES!'));splash(.2,1.4)}
  if(sec){sec.x-=(W-px()+60)/3.2*dt;
-  if(!sec.done&&sec.x<px()){sec.done=1;if(h>.45){v-=.35;shake=10;say('スープをくらった');splash(.4,.6)}}
+  if(!sec.done&&sec.x<px()){sec.done=1;if(h>.45){v-=.35;shake=10;say(L('スープをくらった','CAUGHT IN THE FOAM'));splash(.4,.6)}}
   if(sec.x<-200){sec=null;next=2.5+Math.random()*2.5}}
  if(h<=0){h=0;vh=Math.max(0,vh);v-=.6*dt}
  if(h<.25&&vh<0)low=true;
@@ -80,7 +85,7 @@ function draw(dt){
    g.fillStyle='#f4fbffee';for(let i=0;i<50;i++){const q=((i*.137+scroll*.006)%1),x=x0-A*.5+(i%9)*A*.16+q*14,y=top(x0)+A*.3+q*(lipY(x0)-top(x0)+H*.2);g.beginPath();g.arc(x,y,4+q*14*grow,0,7);g.fill()}
    const d=sec.x-px(),on=zone();
    if(!sec.done&&d>=0&&d<W*.15+0.6*((W-px()+60)/3.2)){const X=px(),Y=lipY(px());if(on){g.strokeStyle='#ffe94a';g.lineWidth=6;g.beginPath();g.arc(X,Y,50,0,7);g.stroke()}
-    g.font='900 26px system-ui,sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#012';const m=on&&h>=.75?'▼ 今だ！':'▲ 上がれ！';g.strokeText(m,X,Y-66);g.fillStyle='#ffe94a';g.fillText(m,X,Y-66)}}
+    g.font='900 26px system-ui,sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#012';const m=on&&h>=.75?L('▼ 今だ！','▼ NOW!'):L('▲ 上がれ！','▲ GO UP!');g.strokeText(m,X,Y-66);g.fillStyle='#ffe94a';g.fillText(m,X,Y-66)}}
   if(0){g.fillStyle='#ffe94a';g.beginPath();g.arc(px(),lipY(px()),14+Math.sin(scroll*.1)*4,0,7);g.fill()}
   const s=Math.max(.8,Math.min(1.5,H/420));g.save();g.translate(px(),yOf(px(),h));g.rotate(air?-Math.sin(air/.9*Math.PI*2)*.6:-Math.atan(vh*.5));g.scale(s,s);if(key<0)g.scale(1.1,.72);if(cut>.4)g.scale(-1,1);
   g.fillStyle='#ffdd33';g.beginPath();g.ellipse(0,4,45,6,0,0,7);g.fill();
@@ -93,18 +98,18 @@ if(flash>0){g.fillStyle=`rgba(255,255,255,${flash*.45})`;g.fillRect(-30,-30,W+60
  const z=Math.min(W/12,H/9);
  const hud=(t,y,z,col)=>{g.font=`900 ${z}px system-ui,sans-serif`;g.textAlign='left';g.lineWidth=z/6;g.strokeStyle='#012';g.strokeText(t,14,y);g.fillStyle=col||'#fff';g.fillText(t,14,y)},u=Math.max(16,Math.min(26,H*.055));
  if(state=='ride'){for(const b of btns()){g.fillStyle=key==b.k?'#ffe94acc':b.k==2&&gap>1.1?'#ff8a3dcc':'#0006';g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill();g.fillStyle='#fff';g.font=`900 ${b.r}px system-ui`;g.textAlign='center';g.fillText(b.s,b.x,b.y+b.r*.35)}
-  if(gap>1.1&&msgT<=0)say('波が厚い ↩');hud(`${score}pt  ⏱${Math.ceil(t)}`,u+8,u);if(msgT>0){msgT-=dt;hud(msg,u*2.3+8,u,'#ffe94a')}}
- if(state!='ride'){g.fillStyle='#0008';g.fillRect(W-100,10,88,40);g.fillStyle='#fff';g.font='900 18px system-ui,sans-serif';g.textAlign='center';g.fillText('ホーム',W-56,36)}
+  if(gap>1.1&&msgT<=0)say(L('波が厚い ↩','WAVE IS FAT ↩'));hud(`${score}pt  ⏱${Math.ceil(t)}`,u+8,u);if(msgT>0){msgT-=dt;hud(msg,u*2.3+8,u,'#ffe94a')}}
+ if(state!='ride'){g.fillStyle='#0008';g.fillRect(W-100,10,88,40);g.fillStyle='#fff';g.font='900 18px system-ui,sans-serif';g.textAlign='center';g.fillText(L('ホーム','Home'),W-56,36)}
  g.fillStyle='#0008';g.fillRect(W-196,10,88,40);g.fillStyle=bgmOn?'#ffe94a':'#aaa';g.font='900 16px system-ui,sans-serif';g.textAlign='center';g.fillText(bgmOn?'♫ ON':'♫ OFF',W-152,36);
  if(state=='title'){const y=(t,k,col)=>txt(t,H*k,Math.min(z*.5,W/27),col);
-  txt('SURF QUEST',H*.22,z*1.3);y('▼▲を交互に押して加速（PC：↓↑）',.37);y('割れる波が来たら ▲で駆け上がれ',.47);
-  y('黄色い丸が出たら ▲で上がって ▼！ オフザリップを決めろ',.57,'#ffe94a');y('波が厚くなったら ↩ カットバック（PC：スペース）',.67,'#ffb070');
-  txt('タップでスタート',H*.81,z*.7);txt('featuring 桜井圭『シーローンチ・ライジング』',H*.93,z*.32);g.save();g.textAlign='center';g.font=`${Math.max(9,Math.min(12,W*.018))}px system-ui,sans-serif`;g.fillStyle='rgba(231,249,255,.64)';g.fillText('© 2026 MANEUVER TECHNOLOGIES. All Rights Reserved.',W*.5,H*.978);g.restore()}
- if(state=='end'){txt(why,H*.3,z);txt(score+' pt',H*.47,z*1.5,'#ffe94a');txt('BEST '+best,H*.6,z*.6);txt('タップでもう1本',H*.76,z*.7)}}
+  txt('SURF QUEST',H*.22,z*1.3);y(L('▼▲を交互に押して加速（PC：↓↑）','Alternate ▼▲ to pump (PC: ↓↑)'),.37);y(L('割れる波が来たら ▲で駆け上がれ','When the wave breaks, climb with ▲'),.47);
+  y(L('黄色い丸が出たら ▲で上がって ▼！ オフザリップを決めろ','Yellow ring: go up ▲ then ▼! Hit the lip'),.57,'#ffe94a');y(L('波が厚くなったら ↩ カットバック（PC：スペース）','Fat wave? ↩ Cutback (PC: Space)'),.67,'#ffb070');
+  txt(L('タップでスタート','TAP TO START'),H*.81,z*.7);txt(L('featuring 桜井圭『シーローンチ・ライジング』','featuring the novel by Kei Sakurai'),H*.93,z*.32);g.save();g.textAlign='center';g.font=`${Math.max(9,Math.min(12,W*.018))}px system-ui,sans-serif`;g.fillStyle='rgba(231,249,255,.64)';g.fillText('© 2026 MANEUVER TECHNOLOGIES. All Rights Reserved.',W*.5,H*.978);g.restore()}
+ if(state=='end'){txt(why,H*.3,z);txt(score+' pt',H*.47,z*1.5,'#ffe94a');txt('BEST '+best,H*.6,z*.6);txt(L('タップでもう1本','TAP TO RIDE AGAIN'),H*.76,z*.7)}}
 function zone(){if(!sec||sec.done)return false;const d=sec.x-px();return d>=0&&d<W*.15}
 function press1(k){
  if(air)return;
- if(k==2){if(cut>0)return;cut=.8;if(gap>1.1){const p=Math.round(v*400)*(combo+1);score+=p;combo++;gap=.6;v+=.3;say('CUTBACK +'+p);spray(60,H*.8);splash(.4,.6);shake=8}else{gap-=.25;v-=.25;say('戻りすぎ')}return}
+ if(k==2){if(cut>0)return;cut=.8;if(gap>1.1){const p=Math.round(v*400)*(combo+1);score+=p;combo++;gap=.6;v+=.3;say('CUTBACK +'+p);spray(60,H*.8);splash(.4,.6);shake=8}else{gap-=.25;v-=.25;say(L('戻りすぎ','TOO FAR BACK'))}return}
  const n=performance.now();
  if(lastKey&&k!=lastKey){const d=(n-lastT)/1000;if(d>.12&&d<.8&&h>.15&&h<.75&&gap<1.1){v=Math.min(2.2,v+.13);say('PUMP!');spray(14,H*.4);tone(300+v*200,.1,'triangle',.15)}}
  lastKey=k;lastT=n;key=k;
