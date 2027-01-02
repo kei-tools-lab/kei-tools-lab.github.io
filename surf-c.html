@@ -1,6 +1,15 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>SURF QUEST Ver.0.1</title>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kei-tools-lab.github.io/surf-c.html">
+<meta property="og:title" content="SURF QUEST｜リップに当て込め！">
+<meta property="og:description" content="無料・登録なしで遊べるサーフィンゲーム。テーマ曲「RIDE THE EDGE」">
+<meta property="og:image" content="https://kei-tools-lab.github.io/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#024}canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}</style></head><body><canvas id="c"></canvas>
 <!-- GoatCounter: MYCODE を自分のコードに置き換える -->
 <script data-goatcounter="https://sakuraikei.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -13,12 +22,18 @@ let W,H;function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c
 let state='title',h,vh,v,t,score,combo,gap,press=false,target=.6,shake=0,slow=0,msg='',msgT=0,parts=[],scroll=0,endT=0,why='',best=0,low=false;
 try{best=+localStorage['sq'+MODE]||0}catch(e){}
 let ac,wind,windF,beat=0,step=0;
+// テーマ曲「RIDE THE EDGE」。track05.mp3 はこのファイルと同じ場所に置く
+const bgm=new Audio('track05.mp3');bgm.loop=true;bgm.preload='auto';bgm.volume=.6;
+let bgmOn=true,started=false;
+try{bgmOn=localStorage.sqBgm!=='off'}catch(e){}
+function playBgm(){if(bgmOn&&started&&bgm.paused&&!document.hidden)bgm.play().catch(()=>{})}
+function toggleBgm(){bgmOn=!bgmOn;try{localStorage.sqBgm=bgmOn?'on':'off'}catch(e){}if(bgmOn){started=true;playBgm()}else bgm.pause()}
 function audio(){if(ac){ac.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A;
 const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
 const s=ac.createBufferSource();s.buffer=b;s.loop=true;windF=ac.createBiquadFilter();windF.type='bandpass';wind=ac.createGain();wind.gain.value=0;s.connect(windF).connect(wind).connect(ac.destination);s.start();window.noise=b}
 function tone(f,d,type,vol,end){if(!ac)return;const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(end)o.frequency.exponentialRampToValueAtTime(end,n+d);a.gain.setValueAtTime(vol,n);a.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(a).connect(ac.destination);o.start();o.stop(n+d)}
 function splash(vol,d){if(!ac)return;const s=ac.createBufferSource(),a=ac.createGain(),n=ac.currentTime;s.buffer=window.noise;a.gain.setValueAtTime(vol,n);a.gain.exponentialRampToValueAtTime(.001,n+d);s.connect(a).connect(ac.destination);s.start();s.stop(n+d)}
-function music(dt){beat-=dt;if(beat>0)return;beat=.22;const s=step++%8;if(s%4==0)tone(120,.18,'sine',.35,40);if(combo>0&&s%2)tone(3000,.03,'square',.03);if(combo>1)tone([110,110,147,165][step>>3&3],.18,'sawtooth',.07);if(combo>2)tone([440,554,659,880][s%4],.15,'triangle',.08)}
+function music(dt){if(!bgm.paused)return;beat-=dt;if(beat>0)return;beat=.22;const s=step++%8;if(s%4==0)tone(120,.18,'sine',.35,40);if(combo>0&&s%2)tone(3000,.03,'square',.03);if(combo>1)tone([110,110,147,165][step>>3&3],.18,'sawtooth',.07);if(combo>2)tone([440,554,659,880][s%4],.15,'triangle',.08)}
 function say(m){msg=m;msgT=1}
 function start(){state='ride';h=.35;vh=0;v=.9;t=30;score=0;combo=0;gap=1;parts=[];low=false;msgT=0;air=0;key=0;sec=null;next=3;lastKey=0;cut=0;held.clear();rides++;if([1,3,5,10].includes(rides))window.goatcounter?.count?.({path:'surf-C-ride'+rides,event:true})}
 function end(r){state='end';why=r;endT=.7;if(r=='WIPE OUT'){splash(.6,1.2);shake=20;navigator.vibrate?.(200)}if(score>best){best=score;try{localStorage['sq'+MODE]=best}catch(e){}}}
@@ -80,10 +95,11 @@ if(flash>0){g.fillStyle=`rgba(255,255,255,${flash*.45})`;g.fillRect(-30,-30,W+60
  if(state=='ride'){for(const b of btns()){g.fillStyle=key==b.k?'#ffe94acc':b.k==2&&gap>1.1?'#ff8a3dcc':'#0006';g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill();g.fillStyle='#fff';g.font=`900 ${b.r}px system-ui`;g.textAlign='center';g.fillText(b.s,b.x,b.y+b.r*.35)}
   if(gap>1.1&&msgT<=0)say('波が厚い ↩');hud(`${score}pt  ⏱${Math.ceil(t)}`,u+8,u);if(msgT>0){msgT-=dt;hud(msg,u*2.3+8,u,'#ffe94a')}}
  if(state!='ride'){g.fillStyle='#0008';g.fillRect(W-100,10,88,40);g.fillStyle='#fff';g.font='900 18px system-ui,sans-serif';g.textAlign='center';g.fillText('ホーム',W-56,36)}
+ g.fillStyle='#0008';g.fillRect(W-196,10,88,40);g.fillStyle=bgmOn?'#ffe94a':'#aaa';g.font='900 16px system-ui,sans-serif';g.textAlign='center';g.fillText(bgmOn?'♫ ON':'♫ OFF',W-152,36);
  if(state=='title'){const y=(t,k,col)=>txt(t,H*k,Math.min(z*.5,W/27),col);
   txt('SURF QUEST',H*.22,z*1.3);y('▼▲を交互に押して加速（PC：↓↑）',.37);y('割れる波が来たら ▲で駆け上がれ',.47);
   y('黄色い丸が出たら ▲で上がって ▼！ オフザリップを決めろ',.57,'#ffe94a');y('波が厚くなったら ↩ カットバック（PC：スペース）',.67,'#ffb070');
-  txt('タップでスタート',H*.81,z*.7);txt('featuring 桜井圭『シーローンチ・ライジング』',H*.93,z*.32)}
+  txt('タップでスタート',H*.81,z*.7);txt('featuring 桜井圭『シーローンチ・ライジング』',H*.93,z*.32);g.save();g.textAlign='center';g.font=`${Math.max(9,Math.min(12,W*.018))}px system-ui,sans-serif`;g.fillStyle='rgba(231,249,255,.64)';g.fillText('© 2026 MANEUVER TECHNOLOGIES. All Rights Reserved.',W*.5,H*.978);g.restore()}
  if(state=='end'){txt(why,H*.3,z);txt(score+' pt',H*.47,z*1.5,'#ffe94a');txt('BEST '+best,H*.6,z*.6);txt('タップでもう1本',H*.76,z*.7)}}
 function zone(){if(!sec||sec.done)return false;const d=sec.x-px();return d>=0&&d<W*.15}
 function press1(k){
@@ -97,13 +113,13 @@ let flash=0;
 function fan(n){const x=px(),y=yOf(x,h);for(let i=0;i<n;i++){const a=-Math.PI*(.45+Math.random()*.5),p=H*(.5+Math.random()*1.3);parts.push({x:x+(Math.random()-.5)*40,y,vx:Math.cos(a)*p,vy:Math.sin(a)*p,l:.6+Math.random()*.8,z:3+Math.random()*9})}}
 function hit2(){fan(320);flash=1;setTimeout(()=>{if(state=='ride')fan(160)},90);shake=24;slow=.35;splash(.7,.9)}
 function sync(){const l=[...held.values()].pop();if(l)key=l;else key=0}
-function go(){audio();if(state!='ride'){if(state=='title'||endT<=0){start()}return false}return true}
-c.onpointerdown=e=>{e.preventDefault();if(state!='ride'&&e.clientX>W-108&&e.clientY<60){location.href='./';return}if(!go())return;const b=btns().find(b=>Math.hypot(e.clientX-b.x,e.clientY-b.y)<b.r*1.35);if(!b)return;if(b.k!=2)held.set(e.pointerId,b.k);press1(b.k)};
-onpointerup=onpointercancel=e=>{held.delete(e.pointerId);sync()};
+function go(){audio();started=true;playBgm();if(state!='ride'){if(state=='title'||endT<=0){start()}return false}return true}
+c.onpointerdown=e=>{e.preventDefault();if(e.clientX>W-204&&e.clientX<W-108&&e.clientY<60){toggleBgm();return}if(state!='ride'&&e.clientX>W-108&&e.clientY<60){location.href='./';return}if(!go())return;const b=btns().find(b=>Math.hypot(e.clientX-b.x,e.clientY-b.y)<b.r*1.35);if(!b)return;if(b.k!=2)held.set(e.pointerId,b.k);press1(b.k)};
+onpointerup=onpointercancel=e=>{held.delete(e.pointerId);sync();playBgm()};
 const KEYS={ArrowDown:-1,ArrowUp:1,Space:2};
 onkeydown=e=>{const k=KEYS[e.code];if(!k)return;e.preventDefault();if(e.repeat||!go())return;if(k!=2)held.set(e.code,k);press1(k)};
 onkeyup=e=>{held.delete(e.code);sync()};
 c.oncontextmenu=e=>e.preventDefault();
-document.onvisibilitychange=()=>{if(ac)document.hidden?ac.suspend():ac.resume()};
+document.onvisibilitychange=()=>{if(document.hidden)bgm.pause();else playBgm();if(ac)document.hidden?ac.suspend():ac.resume()};
 let last=0;function loop(n){let dt=Math.min(.04,(n-last)/1000);last=n;if(slow>0){slow-=dt;dt*=.25}scroll+=dt*250*(state=='ride'?v:.6);update(dt);draw(dt);requestAnimationFrame(loop)}requestAnimationFrame(loop);
 </script></body></html>
